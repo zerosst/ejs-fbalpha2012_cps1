@@ -14797,10 +14797,8 @@ struct BurnDriver BurnDrvCpsCaptcommb2 = {
  *
  * ★ 2026-12-09 手工补的（本树的 CPS1 源码是 2012 快照，那时还没有这个 hack）。
  *   ROM 表**逐字节照抄** FBNeo master 的 CaptcommcRomDesc（含 A_BOARD_PLDS 宏），
- *   只把 BurnDriver 的字段裁成 2012 的结构（新版多了两个 NULL：GetSampleInfo/Name 之外
- *   还加了别的指针），并把 Init 从 `Cps1RasterInit` 换成本树有的 `DrvInit`
+ *   只把 BurnDriver 的字段裁成 2012 的结构，并把 Init 从 `Cps1RasterInit` 换成本树有的 `DrvInit`
  *   —— 同一块板（CPS_B_21_BT3 / mapper_CC63B），captcomm 用的也是 DrvInit。
- * ⚠️ 别把它改成 `Cps1RasterInit`：本树没有这个函数，编不过。
  * ------------------------------------------------------------------ */
 static struct BurnRomInfo CaptcommcRomDesc[] = {
 	{ "ccc_23f.8f",    0x080000, 0xa5e73e49, BRF_ESS | BRF_PRG | CPS1_68K_PROGRAM_NO_BYTESWAP },
