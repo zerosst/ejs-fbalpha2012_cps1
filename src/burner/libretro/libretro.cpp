@@ -1544,9 +1544,23 @@ static bool open_archive()
 
       if (ZipOpen(path) != 0)
       {
+         /* ★ 2026-12-09 改：**父集/BIOS 归档缺失不再直接失败**。
+          *
+          * 原来这里 `return false` ⇒ 克隆 romset（如 captcommc，romof=captcomm）只要父集 zip
+          * 不在，整盘就"加载失败" ⇒ 适配层（eng-arc/arcade.js 7b）写一个**空占位 zip** 再
+          * `callMain` **第二遍**。而第一次已经把 RetroArch/音频初始化了一半 ⇒ 重入之后
+          * `retro_set_audio_sample` 没接上 ⇒ **有画面、没声音**（真机：CPS1 克隆集全哑）。
+          *
+          * 现在：index 0 = 驱动自己的 zip，缺它才是真失败；其余（父集/板子 BIOS）**跳过**。
+          * 于是不需要占位、不需要二次 callMain，音频只初始化一次。
+          * 真缺件的游戏会走到 "ROM index N was not found"（比"整盘加载失败"更准确）。
+          * ⚠️ 别把这句 ERROR 文案改回去：eng-arc/arcade.js 靠 "Failed to find archive" 认缺归档
+          *   并触发占位自愈，改了文案就等于关掉自愈（这正是我们要的，但要有意识地改）。 */
          if (log_cb)
-            log_cb(RETRO_LOG_ERROR, "[FBA] Failed to find archive: %s\n", path);
-         return false;
+            log_cb(RETRO_LOG_WARN, "[FBA] Missing archive (ignored): %s\n", path);
+         if (index == 0)
+            return false;
+         continue;
       }
       ZipClose();
 
